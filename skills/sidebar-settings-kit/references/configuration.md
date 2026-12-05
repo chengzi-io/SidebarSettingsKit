@@ -31,6 +31,25 @@ create a new `SidebarSettingsWindow`, after closing the old one.
 `toolbarStyle: .unifiedCompact` runs as `.automatic` on macOS 26, where a compact toolbar starts
 the sidebar below the title bar; macOS 14, 15 and 27 get the compact toolbar.
 
+## Groups, header and footer
+
+`pages:` gives one ungrouped list. For groups set apart by space, as in System Settings, pass
+`sections:` instead; empty groups are left out. Either one also takes a `header:`, which scrolls
+with the pages, and a `footer:`, which stays at the sidebar's bottom; see
+[styling.md](styling.md#header-and-footer).
+
+```swift
+let settings = SidebarSettingsWindow(
+    sections: [
+        SettingsPageSection(pages: [SettingsPane.general, .appearance]),
+        SettingsPageSection(pages: [SettingsPane.advanced]),
+    ],
+    configuration: configuration
+) { pane in
+    SettingsPaneView(pane: pane)
+}
+```
+
 ## Appearance
 
 The window follows the app's appearance: the Mac's, unless the app sets `NSApp.appearance`.
