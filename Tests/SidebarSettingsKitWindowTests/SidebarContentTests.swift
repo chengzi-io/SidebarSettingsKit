@@ -63,15 +63,16 @@ extension WindowTestSuite {
                     window.sidebarPageRowCount() == 1
                 }
 
-                // A page's search keywords find it too, here Appearance's "dark mode".
-                window.settings.navigator.searchText = "dark mode"
-                try await WindowTest.wait(for: "the sidebar to find Appearance by its keyword") {
-                    window.sidebarPageRowCount() == 1
-                }
-
                 window.settings.navigator.searchText = ""
                 try await WindowTest.wait(for: "the sidebar to show every page again") {
                     window.sidebarPageRowCount() == FixturePages.three.count
+                }
+
+                // A page's search keywords find it too, here Appearance's "dark mode". From every
+                // page shown, so the count must drop again rather than stay at one.
+                window.settings.navigator.searchText = "dark mode"
+                try await WindowTest.wait(for: "the sidebar to find Appearance by its keyword") {
+                    window.sidebarPageRowCount() == 1
                 }
             }
         }
@@ -86,9 +87,12 @@ extension WindowTestSuite {
                 try await WindowTest.wait(for: "the list to give way to the empty state") {
                     window.sidebarTable() == nil
                 }
-                // No rows are left to show, and the sidebar still draws something in their place.
                 #expect(window.sidebarPageRowCount() == 0)
-                #expect(!window.sidebarView.subviews.isEmpty)
+                // The list's place goes to No Results and its symbol, not to blank space:
+                // hundreds of pixels of ink, none when blank.
+                let field = try require(window.searchField(), "the search field")
+                await WindowTest.settle()
+                #expect(try inkPixels(below: field, in: window.sidebarView) > 100)
 
                 window.settings.navigator.searchText = ""
                 try await WindowTest.wait(for: "the rows to come back") {

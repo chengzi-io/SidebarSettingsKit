@@ -186,6 +186,40 @@ private func keyDown(
         "an NSEvent for \(characters.debugDescription)")
 }
 
+/// The pixels of `view` under `field` that stand out from the most common color there: the
+/// strokes of text or a symbol. SwiftUI draws text without an AppKit view, and builds no
+/// accessibility tree in a test process, so a test can only find the ink.
+@MainActor
+func inkPixels(below field: NSView, in view: NSView) throws -> Int {
+    let fieldFrame = view.convert(field.bounds, from: field)
+    var area = view.bounds
+    if view.isFlipped {
+        area.origin.y = fieldFrame.maxY
+        area.size.height = view.bounds.maxY - fieldFrame.maxY
+    } else {
+        area.size.height = fieldFrame.minY - view.bounds.minY
+    }
+    let image = try require(
+        view.bitmapImageRepForCachingDisplay(in: area), "an image under the search field")
+    view.cacheDisplay(in: area, to: image)
+
+    var pixels: [(brightness: CGFloat, alpha: CGFloat)] = []
+    for x in 0..<image.pixelsWide {
+        for y in 0..<image.pixelsHigh {
+            guard let color = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+            pixels.append((color.brightnessComponent, color.alphaComponent))
+        }
+    }
+    let buckets = Dictionary(grouping: pixels) {
+        Int($0.brightness * 20) * 32 + Int($0.alpha * 20)
+    }
+    let background = try require(
+        buckets.max { $0.value.count < $1.value.count }?.value.first, "a background color")
+    return pixels.count {
+        abs($0.brightness - background.brightness) > 0.2 || abs($0.alpha - background.alpha) > 0.2
+    }
+}
+
 /// A ⌘ key press for `window`, in the form `SettingsWindow` reads them, with `adding` flags
 /// held too.
 @MainActor
