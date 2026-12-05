@@ -283,7 +283,10 @@ final class SettingsWindow: NSWindow {
     override func zoom(_ sender: Any?) {}
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else {
+        // Caps Lock on leaves ⌘[ a ⌘[, as it does a menu's shortcut.
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            .subtracting(.capsLock)
+        guard modifiers == .command else {
             return super.performKeyEquivalent(with: event)
         }
         switch event.charactersIgnoringModifiers {

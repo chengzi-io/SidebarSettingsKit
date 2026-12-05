@@ -128,6 +128,23 @@ extension WindowTestSuite {
             }
         }
 
+        @Test func commandBracketGoesBackWithCapsLockOn() async throws {
+            try await withWindow { window in
+                window.settings.navigator.open(FixturePages.appearance)
+                try await WindowTest.wait(for: "the page to change") {
+                    window.settings.navigator.selection == FixturePages.appearance
+                }
+
+                #expect(
+                    window.window.performKeyEquivalent(
+                        with: try commandKey(
+                            "[", keyCode: 33, adding: .capsLock, in: window.window)))
+                try await WindowTest.wait(for: "⌘[ with Caps Lock on to go back to General") {
+                    window.settings.navigator.selection == FixturePages.general
+                }
+            }
+        }
+
         @Test func commandWClosesTheWindow() async throws {
             try await withWindow { window in
                 #expect(

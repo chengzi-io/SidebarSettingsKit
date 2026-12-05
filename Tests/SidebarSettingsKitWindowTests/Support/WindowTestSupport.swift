@@ -186,10 +186,14 @@ private func keyDown(
         "an NSEvent for \(characters.debugDescription)")
 }
 
-/// A ⌘ key press for `window`, in the form `SettingsWindow` reads them.
+/// A ⌘ key press for `window`, in the form `SettingsWindow` reads them, with `adding` flags
+/// held too.
 @MainActor
-func commandKey(_ characters: String, keyCode: UInt16, in window: NSWindow) throws -> NSEvent {
-    try keyDown(characters, keyCode: keyCode, modifierFlags: .command, in: window)
+func commandKey(
+    _ characters: String, keyCode: UInt16, adding flags: NSEvent.ModifierFlags = [],
+    in window: NSWindow
+) throws -> NSEvent {
+    try keyDown(characters, keyCode: keyCode, modifierFlags: flags.union(.command), in: window)
 }
 
 /// Types `text` into `window`'s first responder, one key press per character.
