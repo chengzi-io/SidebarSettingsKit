@@ -27,10 +27,10 @@ public protocol SettingsPage: Hashable, Identifiable, Sendable {
 
     /// Whether the page stays in the sidebar while someone searches for `searchText`.
     ///
-    /// The default keeps the page when its title or one of its ``searchKeywords`` contains
-    /// the text, ignoring case, diacritics and full- or half-width forms; a blank search keeps
-    /// every page.
-    /// Implement it to match differently.
+    /// The sidebar asks only while the search field holds more than spaces; a blank field
+    /// shows every page. The default keeps the page when its title or one of its
+    /// ``searchKeywords`` contains the text, ignoring case, diacritics and full- or half-width
+    /// forms. Implement it to match differently.
     func matches(searchText: String) -> Bool
 }
 

@@ -92,6 +92,24 @@ struct SearchTests {
         #expect(visibleSections(sections, search: .enabled, searchText: "garden").isEmpty)
     }
 
+    /// The page's matcher drops it for a blank search; the sidebar must not ask it then, or
+    /// the page vanishes from an empty field, or from a window with no search field at all.
+    @Test func aPageWithItsOwnMatcherStaysForABlankOrDisabledSearch() {
+        let page = PlantPage(id: "garden", title: "Garden")
+        let sections = [SettingsPageSection(pages: [page])]
+        #expect(!page.matches(searchText: ""))
+
+        #expect(
+            visibleSections(sections, search: .enabled, searchText: "").flatMap(\.pages)
+                == [page])
+        #expect(
+            visibleSections(sections, search: .enabled, searchText: " \t").flatMap(\.pages)
+                == [page])
+        #expect(
+            visibleSections(sections, search: .disabled, searchText: "garden").flatMap(\.pages)
+                == [page])
+    }
+
     /// General's group has no match and goes; Appearance's group stays, without Advanced.
     @Test func aGroupWithoutAMatchDisappears() {
         let sections = visibleSections(
